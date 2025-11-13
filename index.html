@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 500px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin: 2px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .search-box {
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            width: 300px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+            }
+            
+            .nav-btn {
+                width: 100%;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 Inventory Management System</h1>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+                <button class="nav-btn" onclick="showPage('inventory')">Inventory Tracker</button>
+                <button class="nav-btn" onclick="showPage('bom')">BOM Tracker</button>
+                <button class="nav-btn" onclick="showPage('supplier')">Supplier Database</button>
+                <button class="nav-btn" onclick="showPage('po')">PO Tracker</button>
+                <button class="nav-btn" onclick="showPage('purchase')">Purchase Register</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page active">
+                <h2>📊 Dashboard Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Parts</div>
+                        <div class="stat-value" id="totalParts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Low Stock Items</div>
+                        <div class="stat-value" id="lowStock">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Suppliers</div>
+                        <div class="stat-value" id="totalSuppliers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending POs</div>
+                        <div class="stat-value" id="pendingPOs">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Tracker Page -->
+            <div id="inventory" class="page">
+                <h2>📋 Inventory Tracker</h2>
+                <button class="btn" onclick="showInventoryForm()">+ Add New Part</button>
+                <input type="text" class="search-box" placeholder="Search parts..." onkeyup="searchTable('inventoryTable')">
+                
+                <div id="inventoryForm" style="display:none; margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 10px;">
+                    <h3>Add/Edit Part</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Part No:</label>
+                            <input type="text" id="partNo">
+                        </div>
+                        <div class="form-group">
+                            <label>Part Name:</label>
+                            <input type="text" id="partName">
+                        </div>
+                        <div class="form-group">
+                            <label>Category:</label>
+                            <input type="text" id="category">
+                        </div>
+                        <div class="form-group">
+                            <label>Type:</label>
+                            <input type="text" id="type">
+                        </div>
+                        <div class="form-group">
+                            <label>Qty In Stock:</label>
+                            <input type="number" id="qtyStock">
+                        </div>
+                        <div class="form-group">
+                            <label>Location:</label>
+                            <input type="text" id="location">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier:</label>
+                            <input type="text" id="supplier">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="saveInventory()">Save</button>
+                    <button class="btn btn-danger" onclick="hideInventoryForm()">Cancel</button>
+                </div>
+
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Part No</th>
+                            <th>Part Name</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Qty In Stock</th>
+                            <th>Location</th>
+                            <th>Supplier</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                </table>
+            </div>
+
+            <!-- BOM Tracker Page -->
+            <div id="bom" class="page">
+                <h2>🔧 BOM Tracker</h2>
+                <button class="btn" onclick="showBOMForm()">+ Add BOM Item</button>
+                <input type="text" class="search-box" placeholder="Search BOM..." onkeyup="searchTable('bomTable')">
+                
+                <div id="bomForm" style="display:none; margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 10px;">
+                    <h3>Add/Edit BOM Item</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Part No:</label>
+                            <input type="text" id="bomPartNo">
+                        </div>
+                        <div class="form-group">
+                            <label>Description:</label>
+                            <input type="text" id="bomDesc">
+                        </div>
+                        <div class="form-group">
+                            <label>Required Qty (Per Vehicle):</label>
+                            <input type="number" id="reqQty">
+                        </div>
+                        <div class="form-group">
+                            <label>Vehicle Qty:</label>
+                            <input type="number" id="vehicleQty">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier:</label>
+                            <input type="text" id="bomSupplier">
+                        </div>
+                        <div class="form-group">
+                            <label>Status:</label>
+                            <select id="bomStatus">
+                                <option>Available</option>
+                                <option>Shortage</option>
+                                <option>Ordered</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="saveBOM()">Save</button>
+                    <button class="btn btn-danger" onclick="hideBOMForm()">Cancel</button>
+                </div>
+
+                <table id="bomTable">
+                    <thead>
+                        <tr>
+                            <th>Sr. No.</th>
+                            <th>Part No</th>
+                            <th>Description</th>
+                            <th>Required Qty</th>
+                            <th>Vehicle Qty</th>
+                            <th>Total Required</th>
+                            <th>Supplier</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bomBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Supplier Database Page -->
+            <div id="supplier" class="page">
+                <h2>👥 Supplier Database</h2>
+                <button class="btn" onclick="showSupplierForm()">+ Add Supplier</button>
+                <input type="text" class="search-box" placeholder="Search suppliers..." onkeyup="searchTable('supplierTable')">
+                
+                <div id="supplierForm" style="display:none; margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 10px;">
+                    <h3>Add/Edit Supplier</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Supplier Name:</label>
+                            <input type="text" id="supplierName">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier Code:</label>
+                            <input type="text" id="supplierCode">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Person:</label>
+                            <input type="text" id="contactPerson">
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="supplierEmail">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone:</label>
+                            <input type="tel" id="supplierPhone">
+                        </div>
+                        <div class="form-group">
+                            <label>Lead Time (Days):</label>
+                            <input type="number" id="leadTime">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="saveSupplier()">Save</button>
+                    <button class="btn btn-danger" onclick="hideSupplierForm()">Cancel</button>
+                </div>
+
+                <table id="supplierTable">
+                    <thead>
+                        <tr>
+                            <th>Supplier Name</th>
+                            <th>Code</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Lead Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplierBody"></tbody>
+                </table>
+            </div>
+
+            <!-- PO Tracker Page -->
+            <div id="po" class="page">
+                <h2>📄 Purchase Order Tracker</h2>
+                <button class="btn" onclick="showPOForm()">+ Create PO</button>
+                <input type="text" class="search-box" placeholder="Search POs..." onkeyup="searchTable('poTable')">
+                
+                <div id="poForm" style="display:none; margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 10px;">
+                    <h3>Create/Edit Purchase Order</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>PO No:</label>
+                            <input type="text" id="poNo">
+                        </div>
+                        <div class="form-group">
+                            <label>Date:</label>
+                            <input type="date" id="poDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier:</label>
+                            <input type="text" id="poSupplier">
+                        </div>
+                        <div class="form-group">
+                            <label>Part No:</label>
+                            <input type="text" id="poPartNo">
+                        </div>
+                        <div class="form-group">
+                            <label>Ordered Qty:</label>
+                            <input type="number" id="orderedQty">
+                        </div>
+                        <div class="form-group">
+                            <label>PO Status:</label>
+                            <select id="poStatus">
+                                <option>Pending</option>
+                                <option>Partial</option>
+                                <option>Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="savePO()">Save</button>
+                    <button class="btn btn-danger" onclick="hidePOForm()">Cancel</button>
+                </div>
+
+                <table id="poTable">
+                    <thead>
+                        <tr>
+                            <th>PO No</th>
+                            <th>Date</th>
+                            <th>Supplier</th>
+                            <th>Part No</th>
+                            <th>Ordered Qty</th>
+                            <th>Received Qty</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Purchase Register Page -->
+            <div id="purchase" class="page">
+                <h2>💰 Purchase Register</h2>
+                <button class="btn" onclick="showPurchaseForm()">+ Add Purchase</button>
+                <input type="text" class="search-box" placeholder="Search purchases..." onkeyup="searchTable('purchaseTable')">
+                
+                <div id="purchaseForm" style="display:none; margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 10px;">
+                    <h3>Add/Edit Purchase</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Invoice No:</label>
+                            <input type="text" id="invoiceNo">
+                        </div>
+                        <div class="form-group">
+                            <label>Date:</label>
+                            <input type="date" id="purchaseDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier:</label>
+                            <input type="text" id="purchaseSupplier">
+                        </div>
+                        <div class="form-group">
+                            <label>Material Name:</label>
+                            <input type="text" id="materialName">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity:</label>
+                            <input type="number" id="purchaseQty">
+                        </div>
+                        <div class="form-group">
+                            <label>Unit Cost:</label>
+                            <input type="number" id="unitCost" step="0.01">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="savePurchase()">Save</button>
+                    <button class="btn btn-danger" onclick="hidePurchaseForm()">Cancel</button>
+                </div>
+
+                <table id="purchaseTable">
+                    <thead>
+                        <tr>
+                            <th>Invoice No</th>
+                            <th>Date</th>
+                            <th>Supplier</th>
+                            <th>Material Name</th>
+                            <th>Quantity</th>
+                            <th>Unit Cost</th>
+                            <th>Total Cost</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="purchaseBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let inventoryData = [];
+        let bomData = [];
+        let supplierData = [];
+        let poData = [];
+        let purchaseData = [];
+
+        // Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(pageName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (pageName === 'dashboard') updateDashboard();
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            document.getElementById('totalParts').textContent = inventoryData.length;
+            document.getElementById('lowStock').textContent = inventoryData.filter(i => i.qtyStock < 10).length;
+            document.getElementById('totalSuppliers').textContent = supplierData.length;
+            document.getElementById('pendingPOs').textContent = poData.filter(p => p.poStatus === 'Pending').length;
+        }
+
+        // Inventory Functions
+        function showInventoryForm() {
+            document.getElementById('inventoryForm').style.display = 'block';
+        }
+
+        function hideInventoryForm() {
+            document.getElementById('inventoryForm').style.display = 'none';
+            clearInventoryForm();
+        }
+
+        function clearInventoryForm() {
+            document.getElementById('partNo').value = '';
+            document.getElementById('partName').value = '';
+            document.getElementById('category').value = '';
+            document.getElementById('type').value = '';
+            document.getElementById('qtyStock').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('supplier').value = '';
+        }
+
+        function saveInventory() {
+            const item = {
+                partNo: document.getElementById('partNo').value,
+                partName: document.getElementById('partName').value,
+                category: document.getElementById('category').value,
+                type: document.getElementById('type').value,
+                qtyStock: document.getElementById('qtyStock').value,
+                location: document.getElementById('location').value,
+                supplier: document.getElementById('supplier').value
+            };
+            inventoryData.push(item);
+            renderInventory();
+            hideInventoryForm();
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryBody');
+            tbody.innerHTML = '';
+            inventoryData.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.partNo}</td>
+                        <td>${item.partName}</td>
+                        <td>${item.category}</td>
+                        <td>${item.type}</td>
+                        <td>${item.qtyStock}</td>
+                        <td>${item.location}</td>
+                        <td>${item.supplier}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editInventory(${index})">Edit</button>
+                            <button class="action-btn delete-btn" onclick="deleteInventory(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteInventory(index) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                inventoryData.splice(index, 1);
+                renderInventory();
+            }
+        }
+
+        // BOM Functions
+        function showBOMForm() {
+            document.getElementById('bomForm').style.display = 'block';
+        }
+
+        function hideBOMForm() {
+            document.getElementById('bomForm').style.display = 'none';
+        }
+
+        function saveBOM() {
+            const reqQty = parseInt(document.getElementById('reqQty').value);
+            const vehicleQty = parseInt(document.getElementById('vehicleQty').value);
+            const item = {
+                partNo: document.getElementById('bomPartNo').value,
+                desc: document.getElementById('bomDesc').value,
+                reqQty: reqQty,
+                vehicleQty: vehicleQty,
+                totalReq: reqQty * vehicleQty,
+                supplier: document.getElementById('bomSupplier').value,
+                status: document.getElementById('bomStatus').value
+            };
+            bomData.push(item);
+            renderBOM();
+            hideBOMForm();
+        }
+
+        function renderBOM() {
+            const tbody = document.getElementById('bomBody');
+            tbody.innerHTML = '';
+            bomData.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.partNo}</td>
+                        <td>${item.desc}</td>
+                        <td>${item.reqQty}</td>
+                        <td>${item.vehicleQty}</td>
+                        <td>${item.totalReq}</td>
+                        <td>${item.supplier}</td>
+                        <td>${item.status}</td>
+                        <td>
+                            <button class="action-btn delete-btn" onclick="deleteBOM(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteBOM(index) {
+            if (confirm('Are you sure?')) {
+                bomData.splice(index, 1);
+                renderBOM();
+            }
+        }
+
+        // Supplier Functions
+        function showSupplierForm() {
+            document.getElementById('supplierForm').style.display = 'block';
+        }
+
+        function hideSupplierForm() {
+            document.getElementById('supplierForm').style.display = 'none';
+        }
+
+        function saveSupplier() {
+            const item = {
+                name: document.getElementById('supplierName').value,
+                code: document.getElementById('supplierCode').value,
+                contact: document.getElementById('contactPerson').value,
+                email: document.getElementById('supplierEmail').value,
+                phone: document.getElementById('supplierPhone').value,
+                leadTime: document.getElementById('leadTime').value
+            };
+            supplierData.push(item);
+            renderSupplier();
+            hideSupplierForm();
+        }
+
+        function renderSupplier() {
+            const tbody = document.getElementById('supplierBody');
+            tbody.innerHTML = '';
+            supplierData.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.code}</td>
+                        <td>${item.contact}</td>
+                        <td>${item.email}</td>
+                        <td>${item.phone}</td>
+                        <td>${item.leadTime}</td>
+                        <td>
+                            <button class="action-btn delete-btn" onclick="deleteSupplier(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteSupplier(index) {
+            if (confirm('Are you sure?')) {
+                supplierData.splice(index, 1);
+                renderSupplier();
+            }
+        }
+
+        // PO Functions
+        function showPOForm() {
+            document.getElementById('poForm').style.display = 'block';
+        }
+
+        function hidePOForm() {
+            document.getElementById('poForm').style.display = 'none';
+        }
+
+        function savePO() {
+            const orderedQty = parseInt(document.getElementById('orderedQty').value);
+            const item = {
+                poNo: document.getElementById('poNo').value,
+                date: document.getElementById('poDate').value,
+                supplier: document.getElementById('poSupplier').value,
+                partNo: document.getElementById('poPartNo').value,
+                orderedQty: orderedQty,
+                receivedQty: 0,
+                balance: orderedQty,
+                poStatus: document.getElementById('poStatus').value
+            };
+            poData.push(item);
+            renderPO();
+            hidePOForm();
+        }
+
+        function renderPO() {
+            const tbody = document.getElementById('poBody');
+            tbody.innerHTML = '';
+            poData.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.poNo}</td>
+                        <td>${item.date}</td>
+                        <td>${item.supplier}</td>
+                        <td>${item.partNo}</td>
+                        <td>${item.orderedQty}</td>
+                        <td>${item.receivedQty}</td>
+                        <td>${item.balance}</td>
+                        <td>${item.poStatus}</td>
+                        <td>
+                            <button class="action-btn delete-btn" onclick="deletePO(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deletePO(index) {
+            if (confirm('Are you sure?')) {
+                poData.splice(index, 1);
+                renderPO();
+            }
+        }
+
+        // Purchase Functions
+        function showPurchaseForm() {
+            document.getElementById('purchaseForm').style.display = 'block';
+        }
+
+        function hidePurchaseForm() {
+            document.getElementById('purchaseForm').style.display = 'none';
+        }
+
+        function savePurchase() {
+            const qty = parseInt(document.getElementById('purchaseQty').value);
+            const cost = parseFloat(document.getElementById('unitCost').value);
+            const item = {
+                invoiceNo: document.getElementById('invoiceNo').value,
+                date: document.getElementById('purchaseDate').value,
+                supplier: document.getElementById('purchaseSupplier').value,
+                materialName: document.getElementById('materialName').value,
+                qty: qty,
+                unitCost: cost,
+                totalCost: qty * cost
+            };
+            purchaseData.push(item);
+            renderPurchase();
+            hidePurchaseForm();
+        }
+
+        function renderPurchase() {
+            const tbody = document.getElementById('purchaseBody');
+            tbody.innerHTML = '';
+            purchaseData.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.invoiceNo}</td>
+                        <td>${item.date}</td>
+                        <td>${item.supplier}</td>
+                        <td>${item.materialName}</td>
+                        <td>${item.qty}</td>
+                        <td>₹${item.unitCost.toFixed(2)}</td>
+                        <td>₹${item.totalCost.toFixed(2)}</td>
+                        <td>
+                            <button class="action-btn delete-btn" onclick="deletePurchase(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deletePurchase(index) {
+            if (confirm('Are you sure?')) {
+                purchaseData.splice(index, 1);
+                renderPurchase();
+            }
+        }
+
+        // Search Function
+        function searchTable(tableId) {
+            const input = event.target.value.toLowerCase();
+            const table = document.getElementById(tableId);
+            const rows = table.getElementsByTagName('tr');
+            
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+                
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j].textContent.toLowerCase().includes(input)) {
+                        found = true;
+                        break;
+                    }
+                }
+                
+                row.style.display = found ? '' : 'none';
+            }
+        }
+
+        // Initialize Dashboard
+        updateDashboard();
+    </script>
+</body>
+</html>
